@@ -1,0 +1,22 @@
+{
+  "id": "list_py_files",
+  "name": "列出Python文件",
+  "description": "当用户需要查看工作目录中有哪些 Python 源文件及文件数量时使用。该技能先调用目录列举工具扫描指定目录下的 .py 文件，拿到文件清单与总数，再把结果写入一份文本汇总文件，输入是目录路径与文件名通配符，输出是汇总文件路径和文件清单摘要。",
+  "steps": [
+    {
+      "id": "s1",
+      "tool": "list_dir",
+      "description": "第一步：列举目标目录下匹配通配符的文件清单",
+      "arguments": { "path": ".", "pattern": "*.py" },
+      "on_error": { "max_retries": 0, "backoff_seconds": 0.2 }
+    },
+    {
+      "id": "s2",
+      "tool": "write_file",
+      "description": "第二步：把文件数量与清单写入汇总文件",
+      "arguments": { "path": "py_files_report.txt", "content": "文件数量：{{steps.s1.result.count}}\n文件清单：{{steps.s1.result.entries}}" },
+      "on_error": { "max_retries": 0, "backoff_seconds": 0.2 }
+    }
+  ],
+  "output_template": "汇总文件：{{steps.s2.result.path}}\n共找到 {{steps.s1.result.count}} 个文件"
+}
